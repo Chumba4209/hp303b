@@ -1,0 +1,45 @@
+#include <Arduino.h>
+#include "LOLIN_HP303B.h"
+
+LOLIN_HP303B hp303b;
+
+void setup()
+{
+    Serial.begin(115200);
+    hp303b.begin(); // I2C address = 0x77 ; HP303B.begin(0x76); //I2C address = 0x76
+}
+
+void loop()
+{
+    int32_t temperature;
+    int32_t pressure;
+    int16_t oversampling = 7;
+
+    if (hp303b.measureTempOnce(temperature, oversampling) == 0)
+    {
+    Serial.printf("Temperature: %d \n",temperature);
+    //  Serial.print("Temperature: ");
+    // Serial.print(temperature);
+    // Serial.println(" C ");
+    }
+    else
+    {
+        Serial.println("Temperature read error");
+    }
+
+// Pressure measurement behaves like temperature measurement
+if(hp303b.measurePressureOnce(pressure, oversampling) == 0)
+{
+Serial.printf("Temperature: %d \n", pressure);  
+// Serial.print("Pressure: ");
+// Serial.print(pressure);
+// Serial.println(" Pascal");
+}
+else
+{
+    Serial.println("Pressure read error");
+}
+
+// Wait some time
+delay(3000);
+}

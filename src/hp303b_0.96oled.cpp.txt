@@ -1,0 +1,73 @@
+#include <Arduino.h>
+#include "LOLIN_HP303B.h"
+#include <Wire.h>
+#include <Adafruit_GFX.h>
+#include <Adafruit_SSD1306.h>
+
+#define SCREEN_WIDTH 128 // OLED display width, in pixels
+#define SCREEN_HEIGHT 64 // OLED display height, in pixels
+
+#define SCREEN_RESET -1 // Reset pin is -1 to mean you are not connecting it to any pin
+#define SCREEN_ADDRESS 0x3C
+
+Adafruit_SSD1306 display( SCREEN_WIDTH, SCREEN_HEIGHT,&Wire,SCREEN_RESET);
+
+LOLIN_HP303B hp303b;
+
+void setup()
+{
+    Serial.begin(115200);
+    hp303b.begin(); // I2C address = 0x77 ; HP303B.begin(0x76); //I2C address = 0x76
+    display.begin(SSD1306_SWITCHCAPVCC,SCREEN_ADDRESS);   // SSD1306_SWITCHCAPVCC = generate display voltage from 3.3V internally
+    display.clearDisplay();
+    display.display();
+    delay(2000);
+}
+
+void loop()
+{
+    int32_t temperature;
+    int32_t pressure;
+    int16_t oversampling = 7;
+
+    if (hp303b.measureTempOnce(temperature, oversampling) == 0)
+    {
+    Serial.printf("Temperature: %d \n",temperature);
+    //  Serial.print("Temperature: ");
+    // Serial.print(temperature);
+    // Serial.println(" C ");
+    }
+    else
+    {
+        Serial.println("Temperature read error");
+    }
+
+// Pressure measurement behaves like temperature measurement
+if(hp303b.measurePressureOnce(pressure, oversampling) == 0)
+{
+Serial.printf("Temperature: %d \n", pressure);  
+// Serial.print("Pressure: ");
+// Serial.print(pressure);
+// Serial.println(" Pascal");
+}
+else
+{
+    Serial.println("Pressure read error");
+}
+
+// Wait some time
+delay(3000);
+
+display.clearDisplay();
+display.setTextColor(SSD1306_WHITE);
+display.setTextSize(1);
+display.setCursor(0,0);
+display.print("HP303B");
+display.setCursor(0,20);
+display.printf("Temp: %d \n", temperature);
+display.setCursor(0,40);
+display.printf("Press: %d \n", pressure);
+display.display();
+delay(3000);
+
+}
